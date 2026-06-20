@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0c0c10">
+<title>Conciliap</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0c0c10;--s1:#14141b;--s2:#1b1b25;--bd:#2e2e40;--acc:#c8102e;--grn:#00c97a;--gold:#f0a500;--red:#ff3355;--pur:#9b59ff;--txt:#e6e6f0;--mut:#5e5e78}
+body{background:var(--bg);color:var(--txt);font-family:'DM Sans',sans-serif;min-height:100vh}
+
+/* LOGIN */
+#login{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;gap:20px}
+.logo-mark{width:56px;height:56px;background:var(--acc);border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#fff}
+.logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;letter-spacing:-1px}
+.logo-text span{color:var(--acc)}
+.login-sub{font-size:12px;color:var(--mut);margin-top:-12px}
+.ulist{display:flex;flex-direction:column;gap:8px;width:100%;max-width:320px}
+.ubtn{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:13px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left}
+.ubtn:active{border-color:var(--acc)}
+.uav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
+.uname{font-weight:600;font-size:13px}
+.urole{font-size:10px;color:var(--mut)}
+
+/* APP */
+#app{display:none;flex-direction:column;min-height:100vh}
+.topbar{background:var(--s1);border-bottom:1px solid var(--bd);padding:11px 16px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:100}
+.topbar .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;flex:1}
+.topbar .logo span{color:var(--acc)}
+.refresh-btn{background:none;border:none;color:var(--mut);cursor:pointer;padding:4px;display:flex}
+.userpill{display:flex;align-items:center;gap:5px;background:var(--s2);border:1px solid var(--bd);border-radius:20px;padding:4px 9px 4px 4px;cursor:pointer}
+.userpill .av{width:20px;height:20px;border-radius:50%;font-size:7px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.userpill .nm{font-size:10px;font-weight:500}
+
+.alertbar{padding:8px 14px;display:flex;flex-direction:column;gap:4px;display:none}
+.alertbar.vis{display:flex}
+.alert-item{font-size:11px;display:flex;align-items:center;gap:5px}
+
+.main{flex:1;padding:12px 12px 80px;display:flex;flex-direction:column;gap:10px}
+.empty-msg{text-align:center;padding:48px 16px;color:var(--mut);font-size:13px}
+
+/* STAGE GROUP */
+.stage-group{display:flex;flex-direction:column;gap:6px}
+.stage-label{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:5px;padding:2px 0}
+.stage-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* CARD */
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;overflow:hidden;cursor:pointer}
+.card:active{border-color:var(--acc)}
+.card-inner{display:flex;align-items:stretch;gap:0}
+.card-bar{width:3px;flex-shrink:0}
+.card-body{flex:1;padding:11px 13px;display:flex;flex-direction:column;gap:5px}
+.card-row1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-rad{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--acc)}
+.card-badges{display:flex;gap:5px}
+.dbadge{font-family:'DM Mono',monospace;font-size:10px;font-weight:600;padding:2px 7px;border-radius:6px}
+.card-row2{display:flex;flex-direction:column;gap:2px}
+.card-usuario{font-size:12px;font-weight:600}
+.card-est{font-size:11px;color:var(--mut)}
+.prog{display:flex;gap:2px;margin-top:4px}
+.prog-s{flex:1;height:2px;border-radius:1px;background:var(--bd)}
+.prog-s.done{background:var(--grn)}
+.prog-s.active{background:var(--gold)}
+.prog-s.crit{background:var(--red)}
+
+/* DRAWER */
+#drawer{position:fixed;inset:0;z-index:200;pointer-events:none}
+#drawer-bg{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:opacity .25s}
+#drawer-panel{position:absolute;bottom:0;left:0;right:0;background:var(--s1);border-radius:18px 18px 0 0;border-top:1px solid var(--bd);padding:0 0 40px;transform:translateY(100%);transition:transform .28s cubic-bezier(.32,.72,0,1);max-height:80vh;overflow-y:auto}
+#drawer.open{pointer-events:all}
+#drawer.open #drawer-bg{opacity:1}
+#drawer.open #drawer-panel{transform:translateY(0)}
+.d-handle{width:32px;height:3px;background:var(--bd);border-radius:2px;margin:10px auto 14px}
+.d-body{padding:0 16px}
+.d-rad{font-family:'DM Mono',monospace;font-size:11px;color:var(--acc);margin-bottom:3px}
+.d-name{font-size:17px;font-weight:700;margin-bottom:2px}
+.d-sub{font-size:11px;color:var(--mut);margin-bottom:16px;line-height:1.5}
+.d-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd);font-size:12px}
+.d-row:last-child{border:none}
+.d-lbl{color:var(--mut);font-size:11px}
+.d-val{font-weight:500;font-size:12px;text-align:right;font-family:'DM Mono',monospace}
+.sa-flow{display:flex;flex-direction:column;gap:0;margin:14px 0}
+.flow-item{display:flex;align-items:flex-start;gap:10px;padding:5px 0}
+.flow-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.flow-line{width:1px;height:16px;background:var(--bd);margin-left:3.5px}
+.flow-txt{font-size:11px;line-height:1.4}
+.flow-done .flow-dot{background:var(--grn)}
+.flow-done .flow-txt{color:var(--mut)}
+.flow-active .flow-dot{background:var(--gold);box-shadow:0 0 5px var(--gold)}
+.flow-active .flow-txt{color:var(--txt);font-weight:600}
+.flow-crit .flow-dot{background:var(--red);box-shadow:0 0 5px var(--red)}
+.flow-crit .flow-txt{color:var(--red);font-weight:600}
+.flow-pending .flow-dot{background:var(--bd)}
+.flow-pending .flow-txt{color:var(--mut)}
+.gen-btn{display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,51,85,.1);border:1px solid rgba(255,51,85,.3);color:var(--red);border-radius:10px;padding:11px;font-size:12px;font-weight:600;cursor:pointer;margin-top:14px;width:100%}
+
+/* TABS */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;background:var(--s1);border-top:1px solid var(--bd);display:flex;padding:6px 0 env(safe-area-inset-bottom)}
+.tbb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;color:var(--mut);cursor:pointer;padding:4px 0;border:none;background:none}
+.tbb.on{color:var(--acc)}
+.tbb svg{width:18px;height:18px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinning{animation:spin .8s linear infinite}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="logo-mark">CA</div>
+  <div style="text-align:center">
+    <div class="logo-text">Concili<span>ap</span></div>
+    <div class="login-sub">Panel SA · Área Comercial CUC</div>
+  </div>
+  <div class="ulist" id="ulist"></div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="logo">Concili<span>ap</span></div>
+    <button class="refresh-btn" id="rbtn" onclick="refresh()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M3 12a9 9 0 109-9 9 9 0 00-7.69 4.37M3 3v5h5"/></svg>
+    </button>
+    <div class="userpill" onclick="logout()">
+      <div class="av" id="top-av" style="width:20px;height:20px;border-radius:50%;font-size:7px;font-weight:700;display:flex;align-items:center;justify-content:center"></div>
+      <div class="nm" id="top-nm" style="font-size:10px"></div>
+    </div>
+  </div>
+
+  <div class="alertbar" id="alertbar"></div>
+  <div class="main" id="main"><div class="empty-msg">Cargando…</div></div>
+
+  <div class="tab-bar">
+    <button class="tbb on" onclick="setTab('activos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Mis casos
+    </button>
+    <button class="tbb" onclick="setTab('criticos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Críticos
+    </button>
+    <button class="tbb" onclick="setTab('todos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Todos
+    </button>
+  </div>
+</div>
+
+<div id="drawer">
+  <div id="drawer-bg" onclick="closeDrawer()"></div>
+  <div id="drawer-panel">
+    <div class="d-handle"></div>
+    <div class="d-body" id="d-body"></div>
+  </div>
+</div>
+
+<script>
+const sb=supabase.createClient(
+  'https://kyoojrfdewgoprylazah.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5b29qcmZkZXdnb3ByeWxhemFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1MjcyNjYsImV4cCI6MjA5NDEwMzI2Nn0.H6Xdff_x-zywytbmepSTnD87gVJfQrWUUUSUGPGr6tI'
+);
+
+const USERS=[
+  {id:'jose',    name:'Jose Saade',     color:'#c8102e', ini:'JS'},
+  {id:'angie',   name:'Angie Mejia',    color:'#3d8eff', ini:'AM'},
+  {id:'gabriela',name:'Gabriela',       color:'#9b59ff', ini:'GA'},
+  {id:'azhly',   name:'Azhly Padilla',  color:'#f0a500', ini:'AP'},
+  {id:'victor',  name:'Victor Polanco', color:'#00c97a', ini:'VP'},
+];
+
+const SA_FLOW=[
+  'Esperando notificación por Teams',
+  'SA: esperando prueba de envío al usuario',
+  'SA: esperando datos del usuario (1er aviso)',
+  'SA: esperando datos del usuario (2do aviso)',
+  'En revision de area',
+  'En creación de carpeta SA (falta firma del usuario)',
+  'En creación de carpeta SA (falta firma de Jose Saade)',
+  'Carpeta creada donde Cris',
+  'Aprobado por el area (a espera de carga de documentos en Emma)',
+];
+
+const SA_LABELS={
+  'Esperando notificación por Teams':'Pendiente notificar',
+  'SA: esperando prueba de envío al usuario':'Esperando prueba de envío',
+  'SA: esperando datos del usuario (1er aviso)':'Esperando datos (1er aviso)',
+  'SA: esperando datos del usuario (2do aviso)':'Esperando datos (2do aviso)',
+  'En revision de area':'En revisión del área',
+  'En creación de carpeta SA (falta firma del usuario)':'Firma del usuario',
+  'En creación de carpeta SA (falta firma de Jose Saade)':'Firma de Jose Saade',
+  'Carpeta creada donde Cris':'Carpeta donde Cris',
+  'Aprobado por el area (a espera de carga de documentos en Emma)':'Aprobado — subiendo a Emma',
+};
+
+const STAGE_COLORS={
+  'Esperando notificación por Teams':'#9b59ff',
+  'SA: esperando prueba de envío al usuario':'#9b59ff',
+  'SA: esperando datos del usuario (1er aviso)':'#f0a500',
+  'SA: esperando datos del usuario (2do aviso)':'#ff3355',
+  'En revision de area':'#3d8eff',
+  'En creación de carpeta SA (falta firma del usuario)':'#3d8eff',
+  'En creación de carpeta SA (falta firma de Jose Saade)':'#3d8eff',
+  'Carpeta creada donde Cris':'#00c97a',
+  'Aprobado por el area (a espera de carga de documentos en Emma)':'#00c97a',
+};
+
+let cu=null, cases=[], tab='activos';
+
+const dias=f=>Math.floor((new Date()-new Date(f))/86400000);
+const gu=id=>USERS.find(u=>u.id===id)||{name:id||'—',color:'#5e5e78',ini:'?'};
+
+function alertLevel(c){
+  const d=dias(c.fecha);
+  if(d>=15) return 'red';
+  const du=dias(c.fecha_ultima_accion||c.fecha);
+  if(c.subestado==='SA: esperando prueba de envío al usuario'&&du>=2) return 'gold';
+  if((c.subestado||'').includes('esperando datos')&&du>=5) return 'gold';
+  return 'ok';
+}
+
+// ── LOGIN ──
+document.getElementById('ulist').innerHTML=USERS.map(u=>`
+  <button class="ubtn" onclick="doLogin('${u.id}')">
+    <div class="uav" style="background:${u.color}20;color:${u.color};width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0">${u.ini}</div>
+    <div><div class="uname">${u.name}</div></div>
+  </button>`).join('');
+
+async function doLogin(id){
+  cu=USERS.find(u=>u.id===id);
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='flex';
+  const av=document.getElementById('top-av');
+  av.textContent=cu.ini;av.style.background=cu.color+'20';av.style.color=cu.color;
+  document.getElementById('top-nm').textContent=cu.name.split(' ')[0];
+  await load();
+  startRT();
+}
+
+function logout(){
+  cu=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login').style.display='flex';
+}
+
+// ── DATA ──
+async function load(){
+  const {data}=await sb.from('casos').select('*')
+    .eq('solucion','Solicitud de conciliación').neq('subestado','Finalizado');
+  cases=data||[];
+  render(); alerts();
+}
+
+async function refresh(){
+  const ico=document.getElementById('rbtn').querySelector('svg');
+  ico.classList.add('spinning');
+  await load();
+  setTimeout(()=>ico.classList.remove('spinning'),600);
+}
+
+function startRT(){
+  sb.channel('conciliap').on('postgres_changes',{event:'*',schema:'public',table:'casos'},()=>load()).subscribe();
+}
+
+// ── ALERTS ──
+function alerts(){
+  const bar=document.getElementById('alertbar');
+  const sp=cases.filter(c=>c.subestado==='SA: esperando prueba de envío al usuario'&&dias(c.fecha_ultima_accion||c.fecha)>=2).length;
+  const sd=cases.filter(c=>(c.subestado||'').includes('esperando datos')&&dias(c.fecha_ultima_accion||c.fecha)>=5).length;
+  const cr=cases.filter(c=>dias(c.fecha)>=15).length;
+  const msgs=[];
+  if(sp) msgs.push(`<div class="alert-item" style="color:#9b59ff">📵 <b>${sp} SA</b> sin prueba de envío +2 días</div>`);
+  if(sd) msgs.push(`<div class="alert-item" style="color:var(--gold)">📋 <b>${sd} SA</b> esperando datos del usuario +5 días</div>`);
+  if(cr) msgs.push(`<div class="alert-item" style="color:var(--red);cursor:pointer" onclick="window.open('https://zippy-truffle-8ba810.netlify.app/','_blank')">🚨 <b>${cr} SA</b> con +15 días — RADICAR YA → Abrir generador</div>`);
+  if(msgs.length){bar.innerHTML=msgs.join('');bar.classList.add('vis');}
+  else bar.classList.remove('vis');
+}
+
+// ── RENDER ──
+function setTab(t){
+  tab=t;
+  document.querySelectorAll('.tbb').forEach((b,i)=>b.classList.toggle('on',['activos','criticos','todos'][i]===t));
+  render();
+}
+
+function render(){
+  const main=document.getElementById('main');
+  let list=[...cases];
+  if(tab==='activos'&&cu.id!=='jose') list=list.filter(c=>c.lider===cu.id);
+  if(tab==='criticos') list=list.filter(c=>alertLevel(c)!=='ok');
+
+  if(!list.length){
+    main.innerHTML=`<div class="empty-msg">${tab==='criticos'?'🎉 Sin casos críticos':'Sin casos SA'}</div>`;
+    return;
+  }
+
+  // Group by subestado
+  const groups={};
+  SA_FLOW.forEach(s=>{groups[s]=[];});
+  groups._other=[];
+  list.forEach(c=>{
+    if(groups[c.subestado]!==undefined) groups[c.subestado].push(c);
+    else groups._other.push(c);
+  });
+
+  let html='';
+  [...SA_FLOW,'_other'].forEach(key=>{
+    const g=groups[key]||[];
+    if(!g.length) return;
+    const col=STAGE_COLORS[key]||'var(--mut)';
+    const lbl=SA_LABELS[key]||'Otros';
+    html+=`<div class="stage-group">
+      <div class="stage-label"><div class="stage-dot" style="background:${col}"></div>${lbl} (${g.length})</div>
+      ${g.map(c=>card(c)).join('')}
+    </div>`;
+  });
+  main.innerHTML=html;
+}
+
+function card(c){
+  const al=alertLevel(c);
+  const barCol=al==='red'?'var(--red)':al==='gold'?'var(--gold)':STAGE_COLORS[c.subestado]||'var(--pur)';
+  const dTotal=dias(c.fecha);
+  const dAct=dias(c.fecha_ultima_accion||c.fecha);
+  const dTCol=dTotal>=15?'var(--red)':dTotal>=5?'var(--gold)':'var(--grn)';
+  const dACol=dAct>=5?'var(--red)':dAct>=2?'var(--gold)':'var(--mut)';
+  const activeIdx=SA_FLOW.indexOf(c.subestado);
+  const prog=SA_FLOW.map((s,i)=>{
+    let cls='prog-s';
+    if(i<activeIdx) cls+=' done';
+    else if(i===activeIdx) cls+=al==='red'?' crit':' active';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+
+  return `<div class="card" onclick="openDrawer('${c.id}')">
+    <div class="card-inner">
+      <div class="card-bar" style="background:${barCol}"></div>
+      <div class="card-body">
+        <div class="card-row1">
+          <div class="card-rad">${c.id}</div>
+          <div class="card-badges">
+            <div class="dbadge" style="background:${dTCol}18;color:${dTCol}">${dTotal}d total</div>
+            <div class="dbadge" style="background:${dACol}18;color:${dACol}">${dAct}d activ.</div>
+          </div>
+        </div>
+        <div class="card-row2">
+          <div class="card-usuario">${c.usuario||'—'}</div>
+          <div class="card-est">${c.estudiante||'—'}</div>
+        </div>
+        <div class="prog">${prog}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── DRAWER ──
+function openDrawer(id){
+  const c=cases.find(x=>x.id===id);if(!c) return;
+  const al=alertLevel(c);
+  const dTotal=dias(c.fecha);
+  const dAct=dias(c.fecha_ultima_accion||c.fecha);
+  const dTCol=dTotal>=15?'var(--red)':dTotal>=5?'var(--gold)':'var(--grn)';
+  const dACol=dAct>=5?'var(--red)':dAct>=2?'var(--gold)':'var(--mut)';
+  const activeIdx=SA_FLOW.indexOf(c.subestado);
+  const u=gu(c.lider);
+
+  const flowHtml=SA_FLOW.map((s,i)=>{
+    let cls='flow-pending';
+    if(i<activeIdx) cls='flow-done';
+    else if(i===activeIdx) cls=al==='red'?'flow-crit':'flow-active';
+    return `<div class="flow-item ${cls}">
+      <div class="flow-dot"></div>
+      <div class="flow-txt">${SA_LABELS[s]||s}</div>
+    </div>${i<SA_FLOW.length-1?`<div class="flow-line"></div>`:''}`;
+  }).join('');
+
+  document.getElementById('d-body').innerHTML=`
+    <div class="d-rad">${c.id} · Ingreso ${c.fecha}</div>
+    <div class="d-name">${c.usuario||'—'}</div>
+    <div class="d-sub">Estudiante: ${c.estudiante||'—'}</div>
+    <div class="sa-flow">${flowHtml}</div>
+    <div class="d-row"><span class="d-lbl">Días totales</span><span class="d-val" style="color:${dTCol}">${dTotal}d</span></div>
+    <div class="d-row"><span class="d-lbl">Días sin actividad</span><span class="d-val" style="color:${dACol}">${dAct}d</span></div>
+    <div class="d-row"><span class="d-lbl">Líder</span><span class="d-val" style="color:${u.color}">${u.name}</span></div>
+    <div class="d-row"><span class="d-lbl">Correcciones</span><span class="d-val">${c.correcciones||0}</span></div>
+    ${dTotal>=15?`<button class="gen-btn" onclick="window.open('https://zippy-truffle-8ba810.netlify.app/','_blank')">🚨 +15 días — Radicar ya · Abrir generador</button>`:''}
+  `;
+  document.getElementById('drawer').classList.add('open');
+}
+
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');}
+</script>
+</body>
+</html>
